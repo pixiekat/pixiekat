@@ -8,22 +8,25 @@
 
 ⚡️ Harry Potter kept me alive in the 2000s and helped me discover Leaky, Starkid, and Wizard Rock.
 
+🏇 I've been a horsegirl since birth and I'll be a horsegirl forever.
+
 🦡 I was a Hufflepuff 💛🖤
 
 💔 I don't like JK Rowling anymore or what she stands for.
 
-🎮 I love anything Final Fantasy; I have most recently completed Final Fantasy VII Rebirth and Final Fantasy XVI
+🎮 I love anything Final Fantasy; I have most recently completed Final Fantasy VII Rebirth, Final Fantasy XVI,
+and Final Fantasy XIII for Lightning. I'm currently playing GTA VI and obsessed with Jason and Lucia.
 
-🎓 I started web design in AOL Pages and Geocities in the mid ninties.
+🎓 I started web design in AOL Pages and Geocities in the mid nineties.
 
 ♟️ I'm proficient in PHP, Drupal (5+), Symfony, and Rails
 
-🖥️ Currently on Linux Mint with ~~`kde-standard`~~ `cinnamon` with Sugar Candy SDDM. Love Debian, though. Haven't tried Arch
-yet, btw.
+🖥️ Currently on Linux Mint with ~~`kde-standard`~~ `cinnamon` with Sugar Candy SDDM. Love Debian, though.
+Haven't tried Arch yet, btw.
 
 🌱 I’m currently learning Flutter, React, Rust, Dart, Web Extension Development, and Rails
 
-💞️ I love ethnical tech, A11y inspired designs, graceful degradation, and UX design. I support open web
+💞️ I love ethical tech, A11y inspired designs, graceful degradation, and UX design. I support open web
 standards and the not for profit internet. Mozilla and Firefox supporter now, Netscape supporter then.
 
 🥺 Would love to collaborate on Rails, Drupal, Symfony, or Flutter projects
@@ -34,7 +37,7 @@ standards and the not for profit internet. Mozilla and Firefox supporter now, Ne
 
 🪴 I have an unhealthy obsession with houseplants
 
-📚️ I have been LARP since the 90s, I have been playing AD&D since 3rd grade, I have been actively RPing in
+📚️ I have been LARPing since the 90s, I have been playing AD&D since 3rd grade, I have been actively RPing in
 World of Warcraft since 2006.
 
 ## Get in Touch
