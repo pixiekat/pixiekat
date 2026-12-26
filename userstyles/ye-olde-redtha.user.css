@@ -1,0 +1,684 @@
+/* ==UserStyle==
+@name         Ye Olde Redth.at
+@namespace    ye.olde.redth.at
+@version      1.0.0
+@description  A wee bit of CSS to make redth.at look a bit more like old reddit. :3
+@license      https://anticapitalist.software
+@preprocessor default
+
+@var range    rt-title    "Title size"            [17, 13, 26, 1, 'px']
+@var range    rt-small    "Small text size"       [13, 11, 20, 1, 'px']
+@var range    rt-thumb    "Thumbnail size"        [70, 48, 140, 2, 'px']
+@var select   rt-width    "Page width"            {"Full width, like old reddit*": "100%", "redthat's 1280px": "1280px"}
+@var select   rt-excerpt  "Text preview in lists" {"Hidden, like old reddit": "none", "Shown*": "-webkit-box"}
+@var number   rt-lines    "Text preview lines"    [1, 1, 5, 1]
+@var select   rt-rank     "Rank numbers"          {"Shown*": "block", "Hidden": "none"}
+==/UserStyle== */
+
+/**
+ * A silly little redth.at Stylish userstyle that I made for myself to make it look
+ *  a bit more like old reddit. :3
+ */
+
+/* only runs on redth.at, not on other sites that might use the same CSS engine */
+@-moz-document domain("redth.at") {
+
+  /**
+   * Column widths and corners.
+   */
+  :root {
+    --os-gap: 8px;
+    /* room for "30" in the handwriting font */
+    --os-rank: 28px;
+    /* arrow column */
+    --os-vote: 48px;
+    /* old reddit was square; this is a wee bit kinder */
+    --os-corner: 3px;
+    /* The band that runs along the top of the page */
+    --os-band: var(--raised);
+    /* The colour of visited links. The default is redthat's own purple, which is a bit hard to read. */
+    --os-visited: #6d3f9c;
+
+    /* Where the thumbnail starts, and where the words start. */
+    --os-thumb-x: calc(var(--os-rank) + var(--os-vote) + var(--os-gap));
+    --os-text-x: calc(var(--os-thumb-x) + var(--rt-thumb, 70px) + var(--os-gap));
+  }
+
+  :root[data-theme="dark"] {
+    --os-visited: #c3a3e6;
+  }
+
+  /**
+   * This is old reddit's pale blue band header. It is a mix of redthat's blue and redthat's page background, 
+   *  so it changes with the theme. The @supports test is for browsers that don't yet support color-mix().
+   */
+  @supports (color: color-mix(in srgb, red, blue)) {
+    :root {
+      --os-band: color-mix(in srgb, var(--cool) 14%, var(--page));
+    }
+  }
+
+  header.no-print > div,
+  #root div:has(> main) {
+    max-width: var(--rt-width, 100%);
+  }
+
+  header.no-print input[type="search"] {
+    border-radius: unset;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  @media (min-width: 1024px) {
+
+    header.no-print {
+      position: static;
+      background: var(--os-band);
+      border-bottom: 0;
+    }
+
+    #root div:has(> aside.no-print) {
+      flex-wrap: wrap;
+      align-content: flex-start;
+      padding-inline: 0;
+    }
+
+    aside.no-print {
+      position: static;
+      width: 100%;
+      height: auto;
+      background: var(--os-band);
+      border-bottom: 1px solid var(--cool);
+    }
+
+    aside.no-print > div {
+      display: flex;
+      align-items: center;
+      gap: var(--os-gap);
+      min-height: 0;
+      padding: 0 16px 4px;
+    }
+
+    aside.no-print nav {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    aside.no-print nav[aria-label="Main"] {
+      flex: none;
+    }
+
+    aside.no-print nav[aria-label="Popular circles"] {
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      padding-left: var(--os-gap);
+      border-left: 1px solid var(--faint);
+    }
+
+    aside.no-print nav a {
+      flex: none;
+      height: 28px;
+      padding-inline: 8px;
+      gap: 6px;
+      font-size: var(--rt-small, 13px);
+      color: var(--ink);
+    }
+
+    aside.no-print nav :is(svg, img, h2) {
+      display: none;
+    }
+
+    aside.no-print section {
+      order: 1;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    aside.no-print section > :not(.button) {
+      display: none;
+    }
+
+    aside.no-print section > .button {
+      height: 28px;
+      margin: 0;
+      padding-inline: 12px;
+      font-size: var(--rt-small, 13px);
+    }
+
+    main,
+    main[data-side] {
+      flex: 1 0 100%;
+      width: 100%;
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    main > div > aside {
+      margin-right: 16px;
+    }
+  }
+
+  nav[aria-label="Whose posts"] a {
+    height: 34px;
+    font-size: 14px;
+  }
+
+  main nav:has(> .pill) {
+    padding: 6px 12px 4px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  main nav > .pill {
+    height: 32px;
+    font-size: 21px;
+    line-height: 32px;
+  }
+
+  /* Start counting. Hidden rows are skipped, so there are no gaps. */
+  main {
+    counter-reset: os-rank;
+  }
+
+  /**
+   * Each post row. The `:has()` is for the post rows only, not the "no posts" message.
+   */
+  main article:has(> h2 > a[href^="/c/"]) {
+    counter-increment: os-rank;
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: flex-start;
+    column-gap: var(--os-gap);
+    min-height: calc(var(--rt-thumb, 70px) + 12px);
+    padding: 6px 12px 6px var(--os-text-x);
+    border-radius: 0;
+  }
+
+  /* The line between rows. */
+  main div:has(> article > h2 > a[href^="/c/"]) {
+    padding-block: 0;
+  }
+
+  /* Rank number. */
+  main article:has(> h2 > a[href^="/c/"])::after {
+    content: counter(os-rank);
+    content: counter(os-rank) / "";
+    display: var(--rt-rank, block);
+    position: absolute;
+    top: 26px;
+    left: 0;
+    width: var(--os-rank);
+    text-align: right;
+    font: 400 20px/28px var(--font-hand);
+    color: var(--faint);
+  }
+
+  /**
+   * This fixes page two and onwards.
+   */
+  main:has(nav[aria-label="Pages"] a[rel="prev"]) article:has(> h2)::after {
+    display: none;
+  }
+
+  main article > h2:has(> a[href^="/c/"]) {
+    order: -1;
+    flex: 0 0 100%;
+    margin: 0;
+    font-size: var(--rt-title, 17px);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  main article > h2 > a[href^="/c/"] {
+    color: var(--cool);
+  }
+
+  main article > h2 > a[href^="/c/"]:visited {
+    color: var(--os-visited);
+  }
+
+  main article > h2 > a[href^="/c/"]:hover {
+    text-decoration: underline;
+  }
+
+  main article > h2 > a[href^="/c/"]::after {
+    inset: 6px auto auto var(--os-thumb-x);
+    width: var(--rt-thumb, 70px);
+    height: var(--rt-thumb, 70px);
+    border-radius: var(--os-corner);
+  }
+
+  main article:has(> h2 > a[href^="/c/"]) > div:first-child,
+  main article:has(> h2 > a[href^="/c/"]) > div:first-child :is(a, time) {
+    font-size: var(--rt-small, 13px);
+    line-height: 24px;
+  }
+
+  /**
+   * Circle pictures at half size, 36px to 18px.
+   */
+  main article:has(> h2 > a[href^="/c/"]) > div:first-child img.size-9 {
+    zoom: 0.5;
+  }
+
+  /* Topic tags sit beside the details, like link flair. */
+  main article:has(> h2 > a[href^="/c/"]) > p.flex-wrap {
+    margin: 0;
+  }
+
+  /* Text preview. */
+  main article:has(> h2 > a[href^="/c/"]) > p.line-clamp-3 {
+    display: var(--rt-excerpt, -webkit-box);
+    -webkit-line-clamp: var(--rt-lines, 1);
+    line-clamp: var(--rt-lines, 1);
+    flex: 0 0 100%;
+    margin: 0;
+    font-size: var(--rt-small, 13px);
+    line-height: 1.5;
+  }
+
+  /* Anything attached, and the button bar, get a line of their own. */
+  main article:has(> h2 > a[href^="/c/"]) > div:not(:first-child) {
+    flex: 0 0 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  /**
+   * The "self post" square, in place of the wee alien.
+   *
+   * Every row has one. A real thumbnail simply covers it, so there is no need
+   * to work out which rows have pictures. It lets clicks through, because the
+   * title's link is stretched across the same square underneath.
+   */
+  main article:has(> h2 > a[href^="/c/"])::before {
+    content: "aa";
+    content: "aa" / "";
+    position: absolute;
+    top: 6px;
+    left: var(--os-thumb-x);
+    width: var(--rt-thumb, 70px);
+    height: var(--rt-thumb, 70px);
+    border: 1px solid var(--line);
+    border-radius: var(--os-corner);
+    background: var(--raised);
+    color: var(--faint);
+    font: 400 30px/calc(var(--rt-thumb, 70px) - 6px) var(--font-hand);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  main article:has(> h2) > div > .flex-col > .bg-raised:not(:has(button.button)),
+  main article:has(> h2) > div > .aspect-video,
+  main article:has(> h2) > div > a[target="_blank"] > img {
+    position: absolute;
+    z-index: 1;
+    top: 6px;
+    left: var(--os-thumb-x);
+    width: var(--rt-thumb, 70px);
+    height: var(--rt-thumb, 70px);
+    border: 1px solid var(--line);
+    border-radius: var(--os-corner);
+    background: var(--raised);
+    object-fit: cover;
+  }
+
+  /** Fill the square with the picture, cropped, all the way down. */
+  main article:has(> h2) > div > .flex-col > .bg-raised:not(:has(button.button)) :is(div, a, img) {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+  }
+
+  main article:has(> h2) > div [role="group"][aria-label="Pictures"] > :is(button, span) {
+    display: none;
+  }
+
+  main article:has(> h2) > div [role="group"][aria-label="Pictures"] {
+    counter-reset: os-pics;
+  }
+
+  main article:has(> h2) > div [role="group"][aria-label="Pictures"] a {
+    counter-increment: os-pics;
+  }
+
+  main article:has(> h2) > div > .aspect-video {
+    pointer-events: none;
+  }
+
+  main article:has(> h2) > div > .aspect-video > :not(img) {
+    display: none;
+  }
+
+  main article:has(> h2) > div > .aspect-video > img {
+    opacity: 1;
+  }
+
+  /** Corner badges: "x3" for three pictures, a triangle for a video. */
+  main article:has(> h2) > div [role="group"][aria-label="Pictures"]::after {
+    content: "\00d7" counter(os-pics);
+  }
+
+  main article:has(> h2) > div > .aspect-video::after {
+    content: "\25b6\fe0e";
+    content: "\25b6\fe0e" / "video";
+  }
+
+  main article:has(> h2) > div [role="group"][aria-label="Pictures"]::after,
+  main article:has(> h2) > div > .aspect-video::after {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    bottom: 0;
+    padding: 0 5px;
+    background: var(--ink);
+    color: var(--page);
+    font-size: 12px;
+    line-height: 18px;
+    pointer-events: none;
+  }
+
+  /**
+   * Link cards become "domain.com" under the title, as in "(i.imgur.com)".
+   *
+   * The card can't be position:relative any more, or its picture would be
+   * placed inside the card instead of in the thumbnail column.
+   */
+  main article:has(> h2) > div > a[target="_blank"]:has(> span .truncate) {
+    display: block;
+    position: static;
+    width: fit-content;
+    max-width: 100%;
+    border: 0;
+    border-radius: 0;
+    font-size: var(--rt-small, 13px);
+  }
+
+  main article:has(> h2) > div > a[target="_blank"] > span {
+    display: block;
+    padding: 0;
+  }
+
+  main article:has(> h2) > div > a[target="_blank"] > span > .text-faint {
+    font-size: inherit;
+  }
+
+  main article:has(> h2) > div > a[target="_blank"]:hover .truncate {
+    text-decoration: underline;
+  }
+
+  main article:has(> h2) > div > a[target="_blank"] > span > .line-clamp-2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /**
+   * Content warnings: a short strip rather than a tall box. The blur stays.
+   * The aspect ratio is an inline style, hence the !important.
+   */
+  main article:has(> h2) > div > .flex-col > .bg-raised:has(button.button) {
+    aspect-ratio: auto !important;
+    min-height: 0;
+    max-width: 420px;
+    border-radius: var(--os-corner);
+  }
+
+  main article:has(> h2) > div > .flex-col > .bg-raised > div:has(> button.button) {
+    flex-direction: row;
+    gap: 12px;
+    margin: 6px;
+    padding: 4px 12px;
+  }
+
+  /**
+   * Quoted Bluesky posts and shared articles stay as cards.
+   */
+  main article:has(> h2) > div > .border-line.rounded-xl {
+    max-width: 640px;
+    margin-block: 4px;
+    border-radius: var(--os-corner);
+  }
+
+  main article:has(> h2) > div > .border-line.rounded-xl button > img {
+    max-height: 160px;
+  }
+
+  main article:has(> h2) > div > .border-line.rounded-xl > article > div > img:not(.rounded-full, .rounded-md) {
+    width: 96px;
+    height: 64px;
+  }
+
+  /**
+   * The vote buttons.
+   */
+  main article:is(:has(> h1), :has(> h2 > a[href^="/c/"])) > div:last-child > span:has(> button[aria-label="Upthat"]) {
+    position: absolute;
+    top: 3px;
+    left: var(--os-rank);
+    flex-direction: column;
+    width: var(--os-vote);
+    height: auto;
+    background: none;
+  }
+
+  main article:is(:has(> h1), :has(> h2 > a[href^="/c/"])) > div:last-child > span > :is(button[aria-label="Upthat"], button[aria-label="Downthat"]) {
+    justify-content: center;
+    width: 100%;
+    height: 26px;
+    padding: 0;
+    border-radius: var(--os-corner);
+  }
+
+  main article:is(:has(> h1), :has(> h2 > a[href^="/c/"])) > div:last-child > span:has(> button[aria-label="Upthat"]) > .hand {
+    font-size: 21px;
+    line-height: 24px;
+  }
+
+  main article:has(> h2 > a[href^="/c/"]) > div:last-child {
+    gap: 2px;
+    margin-left: -6px;
+  }
+
+  main article:has(> h2 > a[href^="/c/"]) > div:last-child .action {
+    height: 26px;
+    padding-inline: 6px;
+    gap: 5px;
+    border-radius: var(--os-corner);
+    font-size: var(--rt-small, 13px);
+  }
+
+  main article:has(> h2 > a[href^="/c/"]) > div:last-child .action > :is(svg, span) {
+    display: none;
+  }
+
+  main article:has(> h2) > div:last-child > a[href$="#comments"]::after {
+    content: "comments";
+  }
+
+  main article:has(> h2) > div:last-child > a[aria-label="1 comment"]::after {
+    content: "comment";
+  }
+
+  main article:has(> h2) > div:last-child > button[aria-label^="Save"]::after {
+    content: "save";
+  }
+
+  main article:has(> h2) > div:last-child summary[aria-label="More"]::after {
+    content: "more";
+  }
+
+  /* The "more" menu opened leftwards. It sits further left now, so flip it. */
+  main article:has(> h2 > a[href^="/c/"]) > div:last-child details > div {
+    right: auto;
+    left: 0;
+    border-radius: var(--os-corner);
+  }
+
+  main article:has(h2 > a[href^="/read/"]):not(:has(> h2)) {
+    padding: 8px 12px 4px;
+    border-radius: 0;
+  }
+
+  main article:not(:has(> h2)) h2:has(> a[href^="/read/"]) {
+    font-size: var(--rt-title, 17px);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  main article:not(:has(> h2)) h2:has(> a[href^="/read/"]) + p {
+    font-size: var(--rt-small, 13px);
+    line-height: 1.5;
+  }
+
+  main article:not(:has(> h2)) h2 > a[href^="/read/"] {
+    color: var(--cool);
+  }
+
+  main article:not(:has(> h2)) h2 > a[href^="/read/"]:visited {
+    color: var(--os-visited);
+  }
+
+  /* The post itself. */
+  main article:has(> h1) {
+    --os-rank: 6px;
+    position: relative;
+    min-height: 88px;
+    padding: 8px 16px 8px calc(var(--os-rank) + var(--os-vote) + var(--os-gap));
+  }
+
+  main article:has(> h1) > h1 {
+    margin-top: 6px;
+    font-size: calc(var(--rt-title, 17px) + 5px);
+    line-height: 1.3;
+  }
+
+  /* Comments */
+  #comments > section {
+    padding-top: 8px;
+    padding-bottom: 0;
+  }
+
+  #comments article {
+    padding-bottom: 4px;
+  }
+
+  #comments article > div:first-child > div {
+    min-height: 24px;
+    font-size: var(--rt-small, 13px);
+  }
+
+  #comments article > div:first-child > button {
+    width: 24px;
+    height: 24px;
+  }
+
+  #comments article p {
+    max-width: 75ch;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  #comments article .action {
+    height: 26px;
+    font-size: var(--rt-small, 13px);
+  }
+
+  #comments article span:has(> button[aria-label="Upthat"]) {
+    height: 26px;
+  }
+
+  #comments section a[aria-hidden="true"] > img {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* The elbow that joins a reply to its parent, cut to meet a smaller face. */
+  #comments span.rounded-bl-xl[aria-hidden="true"] {
+    height: 18px;
+  }
+
+  /* Boxes with straight edges. The red squiggle stays, obviously. */
+  main > div > aside:not(:has(> section)),
+  main > div > aside > section {
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--os-corner);
+  }
+
+  main > div > aside > section a {
+    padding-block: 5px;
+    border-radius: var(--os-corner);
+  }
+
+  nav[aria-label="Pages"] {
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 0;
+    padding: 12px;
+  }
+
+  nav[aria-label="Pages"] a {
+    height: 32px;
+    border-radius: var(--os-corner);
+    background: var(--raised);
+    padding-inline: 12px;
+  }
+
+  /* No rank, and a smaller thumbnail, so titles get the room. */
+  @media (max-width: 639px) {
+    :root {
+      --os-rank: 0px;
+      --rt-thumb: 56px !important;
+    }
+
+    main article:has(> h2 > a[href^="/c/"])::after {
+      display: none;
+    }
+
+    main article:has(> h2 > a[href^="/c/"]) {
+      min-height: 86px;
+    }
+
+    main article:has(> h2 > a[href^="/c/"]) > div:last-child details > div {
+      right: 0;
+      left: auto;
+    }
+  }
+
+  @media (pointer: coarse) {
+    main article:has(> h2 > a[href^="/c/"]) > div:last-child .action,
+    #comments article .action {
+      height: 36px;
+      padding-inline: 10px;
+    }
+  }
+
+  /* A focus ring that can be found without squinting. */
+  :is(a, button, summary):focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 1px;
+  }
+
+  /* People who ask for more contrast get it. */
+  @media (prefers-contrast: more) {
+    :root {
+      --faint: var(--ink);
+      --muted: var(--ink);
+      --line: var(--ink);
+    }
+  }
+}
